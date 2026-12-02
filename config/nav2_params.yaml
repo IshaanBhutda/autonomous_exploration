@@ -1,0 +1,197 @@
+# Nav2 params for the skid-steer rover.
+# Layer 1: click-to-navigate on a live SLAM map.
+# Controller publishes straight to /cmd_vel (no velocity_smoother).
+# Footprint: circular, radius 0.24 m (chassis 0.42 x 0.31).
+
+amcl:
+  ros__parameters:
+    use_sim_time: true
+    # AMCL is present but unused here since SLAM Toolbox provides map->odom.
+    # Kept minimal; SLAM publishes the map->odom transform.
+
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: base_footprint
+    odom_topic: /odom
+    bt_loop_duration: 10
+    default_server_timeout: 20
+
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    controller_frequency: 15.0
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.5
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    progress_checker_plugin: "progress_checker"
+    goal_checker_plugins: ["general_goal_checker"]
+    controller_plugins: ["FollowPath"]
+
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.25     # stuck = less than 0.25 m in 8 s
+      movement_time_allowance: 8.0
+
+    general_goal_checker:
+      stateful: True
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 0.25
+      yaw_goal_tolerance: 0.25
+
+    # Regulated Pure Pursuit (since 1 Dec 2026, all methods; user's decision). Shim + DWB spun
+    # on the spot instead of driving: DWB's path critics made a turn in place win near-ties
+    # with legal forward trajectories (evalcheck run, CLAUDE.md). RPP follows the plan: turns
+    # to the path heading first (> 0.6 rad off, as the shim did), then drives, slowing near
+    # obstacles and in tight turns, and stops if a collision is ahead within 1 s.
+    # Old setup: nav2_params_shim_dwb.yaml (DWB only: nav2_params_dwb.yaml).
+    FollowPath:
+      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      desired_linear_vel: 0.4                 # = DWB max_vel_x before
+      lookahead_dist: 0.6
+      min_lookahead_dist: 0.3
+      max_lookahead_dist: 0.9
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: true
+      rotate_to_heading_angular_vel: 1.0      # = shim before
+      use_rotate_to_heading: true
+      rotate_to_heading_min_angle: 0.6        # = shim angular_dist_threshold before
+      max_angular_accel: 2.5
+      transform_tolerance: 0.5
+      min_approach_linear_velocity: 0.05
+      approach_velocity_scaling_dist: 0.6
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 1.0
+      use_regulated_linear_velocity_scaling: true
+      regulated_linear_scaling_min_radius: 0.9
+      regulated_linear_scaling_min_speed: 0.1
+      use_cost_regulated_linear_velocity_scaling: true
+      cost_scaling_dist: 0.35                 # = local inflation_radius
+      cost_scaling_gain: 1.0
+      inflation_cost_scaling_factor: 5.0      # = local cost_scaling_factor
+      allow_reversing: false
+      max_robot_pose_search_dist: 10.0
+      use_interpolation: true
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: odom
+      robot_base_frame: base_footprint
+      rolling_window: true
+      width: 6
+      height: 6
+      resolution: 0.05
+      # true outline incl. wheels (chassis 0.30 x 0.22, wheels reach +-0.165 m sideways)
+      footprint: "[[0.175, 0.175], [0.175, -0.175], [-0.175, -0.175], [-0.175, 0.175]]"
+      transform_tolerance: 0.5
+      plugins: ["obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: scan
+        scan:
+          topic: /scan
+          max_obstacle_height: 2.0
+          clearing: True
+          marking: True
+          data_type: "LaserScan"
+          raytrace_max_range: 8.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 7.5
+          obstacle_min_range: 0.0
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.35        # > footprint corner radius 0.25 m
+      always_send_full_costmap: True
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 1.0
+      publish_frequency: 1.0
+      global_frame: map
+      robot_base_frame: base_footprint
+      # true outline incl. wheels (chassis 0.30 x 0.22, wheels reach +-0.165 m sideways)
+      footprint: "[[0.175, 0.175], [0.175, -0.175], [-0.175, -0.175], [-0.175, 0.175]]"
+      resolution: 0.05
+      track_unknown_space: true
+      transform_tolerance: 0.5
+      # SLAM map + inflation only. The obstacle layer left "ghost" trails of moving people in
+      # the global map (it only clears cells a beam passes back through). Live obstacles are
+      # handled by the local costmap and by the explorer's own tracking.
+      plugins: ["static_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: scan
+        scan:
+          topic: /scan
+          max_obstacle_height: 2.0
+          clearing: True
+          marking: True
+          data_type: "LaserScan"
+          raytrace_max_range: 8.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 7.5
+          obstacle_min_range: 0.0
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True
+        # SLAM map with stale marks of moved people / opened doors removed (map_cleaner node,
+        # all methods; 30 Nov). Raw /map kept doorways and people's outlines as walls.
+        map_topic: /map_clean
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0      # gentle slope: paths run down the middle
+        inflation_radius: 0.55        # wide: the planner keeps away from walls where it can
+      always_send_full_costmap: True
+
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    expected_planner_frequency: 1.0
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.5
+      use_astar: false
+      allow_unknown: true
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: true
+    local_costmap_topic: local_costmap/costmap_raw
+    global_costmap_topic: global_costmap/costmap_raw
+    local_footprint_topic: local_costmap/published_footprint
+    global_footprint_topic: global_costmap/published_footprint
+    cycle_frequency: 10.0
+    behavior_plugins: ["spin", "backup", "drive_on_heading", "wait"]
+    spin:
+      plugin: "nav2_behaviors/Spin"
+    backup:
+      plugin: "nav2_behaviors/BackUp"
+    drive_on_heading:
+      plugin: "nav2_behaviors/DriveOnHeading"
+    wait:
+      plugin: "nav2_behaviors/Wait"
+    global_frame: odom
+    robot_base_frame: base_footprint
+    transform_tolerance: 0.5
+    simulate_ahead_time: 2.0
+    max_rotational_vel: 1.0
+    min_rotational_vel: 0.4
+    rotational_acc_lim: 3.2
+
+waypoint_follower:
+  ros__parameters:
+    use_sim_time: true
+    loop_rate: 20
+    stop_on_failure: false

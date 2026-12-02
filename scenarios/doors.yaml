@@ -1,0 +1,67 @@
+world: doors
+notes: 18 x 13 m. Doors s0, s2, n0, n1 switch between open and closed at random (mean closed 60 s, mean
+  open 90 s). Rooms s0 and s1 are linked by an inner doorway, so room s0 stays reachable when door_s0
+  is shut.
+starts:
+- [1.0, 6.5, 0.0]
+- [17.0, 6.5, 3.1416]
+- [9.0, 2.5, 1.5708]
+graphs:
+  corridor:
+    nodes:
+      k0: [1.5, 6.5]
+      k1: [4.5, 6.5]
+      k2: [7.5, 6.5]
+      k3: [10.5, 6.5]
+      k4: [13.5, 6.5]
+      k5: [16.5, 6.5]
+    edges:
+    - [k0, k1]
+    - [k1, k2]
+    - [k2, k3]
+    - [k3, k4]
+    - [k4, k5]
+obstacles:
+- {name: person_1, graph: corridor, start: k3, len: 0.45, th: 0.45, h: 1.6, speed: 0.35, speed_sd: 0.1,
+  dwell_mean: 3.0, mode: random}
+doors:
+- name: door_s0
+  closed: [3.0, 5.37, 0.0]
+  open: [4.15, 5.37, 0.0]
+  len: 1.1
+  th: 0.08
+  h: 2.05
+  mean_closed: 60.0
+  mean_open: 90.0
+  initial: random
+  transition_s: 1.5
+- name: door_s2
+  closed: [15.0, 5.37, 0.0]
+  open: [16.15, 5.37, 0.0]
+  len: 1.1
+  th: 0.08
+  h: 2.05
+  mean_closed: 60.0
+  mean_open: 90.0
+  initial: random
+  transition_s: 1.5
+- name: door_n0
+  closed: [3.0, 7.63, 0.0]
+  open: [4.15, 7.63, 0.0]
+  len: 1.1
+  th: 0.08
+  h: 2.05
+  mean_closed: 60.0
+  mean_open: 90.0
+  initial: random
+  transition_s: 1.5
+- name: door_n1
+  closed: [9.0, 7.63, 0.0]
+  open: [10.15, 7.63, 0.0]
+  len: 1.1
+  th: 0.08
+  h: 2.05
+  mean_closed: 60.0
+  mean_open: 90.0
+  initial: random
+  transition_s: 1.5

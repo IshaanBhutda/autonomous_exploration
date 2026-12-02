@@ -1,0 +1,34 @@
+world: office
+notes: Original office. Known unreachable pocket near (-5.0, 3.8).
+starts:
+- [0.0, 0.0, 1.5708]
+- [-4.5, 6.8, 0.0]
+- [6.8, 6.8, 3.1416]
+graphs:
+  hall:
+    nodes:
+      w: [-5.0, 6.6]
+      nw: [-2.0, 6.2]
+      n: [0.7, 6.4]
+      ne: [3.0, 5.4]
+      e: [3.2, 3.0]
+      junction: [0.0, 3.0]
+      sw: [-2.2, 3.2]
+      room: [6.6, 5.0]
+      east: [7.6, 3.0]
+    edges:
+    - [w, nw]
+    - [nw, n]
+    - [n, ne]
+    - [ne, e]
+    - [e, junction]
+    - [junction, sw]
+    - [sw, nw]
+    - [ne, room]
+    - [room, east]
+obstacles:
+- {name: person_1, graph: hall, start: n, len: 0.45, th: 0.45, h: 1.6, speed: 0.45, speed_sd: 0.1, dwell_mean: 3.0,
+  mode: random}
+- {name: person_2, graph: hall, start: east, len: 0.45, th: 0.45, h: 1.6, speed: 0.45, speed_sd: 0.1,
+  dwell_mean: 3.0, mode: random}
+doors: []

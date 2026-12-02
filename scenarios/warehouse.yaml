@@ -1,0 +1,60 @@
+world: warehouse
+notes: 20 x 14 m. Rack rows, cross aisle, pallet stacks, two forklifts; the corner office is only reachable
+  while the roller door is up.
+starts:
+- [0.7, 0.7, 0.0]
+- [19.0, 13.0, 3.1416]
+- [3.75, 5.35, 0.0]
+graphs:
+  aisles:
+    nodes:
+      a: [2.2, 1.6]
+      b: [7.05, 1.6]
+      c: [14.2, 1.6]
+      i: [2.2, 5.35]
+      j: [7.05, 5.35]
+      d: [14.2, 5.35]
+      m: [18.0, 5.35]
+      l: [2.2, 8.85]
+      k: [7.05, 8.85]
+      e: [14.2, 8.85]
+      h: [2.2, 12.5]
+      g: [7.05, 12.5]
+      f: [14.2, 12.5]
+      n: [18.0, 11.0]
+    edges:
+    - [a, b]
+    - [b, c]
+    - [i, j]
+    - [j, d]
+    - [d, m]
+    - [l, k]
+    - [k, e]
+    - [h, g]
+    - [g, f]
+    - [b, j]
+    - [j, k]
+    - [k, g]
+    - [c, d]
+    - [d, e]
+    - [e, f]
+    - [m, n]
+    - [n, f]
+obstacles:
+- {name: forklift_1, graph: aisles, start: f, len: 0.9, th: 0.6, h: 1.2, speed: 0.5, speed_sd: 0.1, dwell_mean: 5.0,
+  mode: random}
+- {name: forklift_2, graph: aisles, start: c, len: 0.9, th: 0.6, h: 1.2, speed: 0.5, speed_sd: 0.1, dwell_mean: 5.0,
+  mode: random}
+doors:
+- name: roller_door
+  closed: [18.0, 3.13, 0.0]
+  open: [18.0, 3.13, 0.0]
+  len: 1.3
+  th: 0.08
+  h: 1.95
+  lift_height: 1.95
+  mean_closed: 45.0
+  mean_open: 75.0
+  initial: closed
+  transition_s: 3.0
+  lift: true

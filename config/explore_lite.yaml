@@ -1,0 +1,18 @@
+# Parameters for the explore_lite baseline (m-explore-ros2, package explore_lite).
+# Values follow the package's defaults, adapted to this robot and map.
+# Node name must match the name given in explore.launch.py ('explore_node').
+explore_node:
+  ros__parameters:
+    use_sim_time: true
+    robot_base_frame: base_footprint
+    return_to_init: false
+    costmap_topic: map
+    costmap_updates_topic: map_updates
+    visualize: true
+    planner_frequency: 1.0        # Hz, same replanning rate as our explorer
+    progress_timeout: 30.0        # s without progress before a frontier is blacklisted
+    potential_scale: 3.0
+    orientation_scale: 0.0
+    gain_scale: 1.0
+    transform_tolerance: 0.3
+    min_frontier_size: 0.6        # m; our explorer uses 12 cells = 0.6 m at 0.05 m resolution

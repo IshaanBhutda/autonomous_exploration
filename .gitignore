@@ -1,0 +1,8 @@
+# run outputs and logs (large; kept on disk, not in git)
+tools/runs/
+tools/*.log
+tools/previews/
+# python / test caches
+__pycache__/
+*.pyc
+.pytest_cache/

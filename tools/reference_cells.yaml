@@ -1,0 +1,6 @@
+# free cells (0.05 m) reachable from start 0, doors open; reference_area.py
+office: 41869
+maze: 68893
+hall: 118293
+doors: 82490
+warehouse: 96794

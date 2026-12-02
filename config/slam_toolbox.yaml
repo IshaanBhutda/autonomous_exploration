@@ -1,0 +1,34 @@
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+    mode: mapping
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+    resolution: 0.05
+    max_laser_range: 8.0
+    minimum_time_interval: 0.5
+    transform_publish_period: 0.02
+    map_update_interval: 1.0
+    transform_timeout: 0.5
+    tf_buffer_duration: 30.0
+    stack_size_to_use: 40000000
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.2
+    # 30 Nov (all methods): a cell counts as free once ONE beam has passed through it (default
+    # 2). With 360 beams only ~1 beam crosses each 5 cm cell beyond ~1.5 m, so the default
+    # left the first map speckled: in office every frontier fragment was below min size and
+    # all methods ended at once. slam_toolbox ignores turning in place (it gates on distance
+    # travelled), so a start-up spin cannot fill the map in.
+    min_pass_through: 1
+    do_loop_closing: true
+    loop_search_maximum_distance: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
