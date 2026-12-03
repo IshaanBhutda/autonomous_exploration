@@ -566,6 +566,94 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   as soon as only blocked targets remain (no final waits): finishes early by design.
   Dev batch: runs/<w>_dynamic_devv5 (FA, FANW), ~/v5_run.sh, ~/v5_run.log, ~/devv5.log
   (started 2 Dec 16:22). Report: ~/final_analysis/devcompare.py (v3/v4/FANW/v5/FANW5).
+  Dev v5: 60/60 valid, no crash; 1 loop run (doors FANW_07: robot pinned at (11.98, 0.22) from
+  ~600 s, goal re-sent 11x because dynamic_obstacle failures are not excluded: v3 behaviour).
+- FROZEN: git repo initialised here (2 Dec), commit 1de91e2, annotated tag fa-v5 (tools/runs and
+  logs git-ignored). NO code/config/world change or rebuild until final evaluation 3 is done.
+  FINAL EVALUATION 3 (user, option A): FA, FANW, WS, NF, EL x 5 worlds x seeds 3001-3030, dynamic,
+  4 slots = 750 runs -> runs/<world>_dynamic_final3. Driver ~/final3_eval.py (seed-major,
+  resumable), log ~/final3_eval.log, per job ~/final3_logs/. Started 2 Dec 18:54, ETA ~4-5 Dec.
+  Analysis to do: same as 2001-2030 (~/final_analysis) + time lost, passage waits phantom vs real
+  door (v5 logs the passage centroid), rooms available vs entered, cov@300/600/900, MWU FA vs
+  each other condition with Holm.
+  dev v5 RESULT (~/final_analysis/dev_v5.md, read after the final eval had started): v5 finishes
+  EARLY and covers less: final aligned doors 71.3 (v3 84.1, v4 88.7), maze 68.9 (v3 77.4),
+  warehouse 96.7 (v3 96.4); FANW5 doors 65.2, maze 60.6. Time lost lower (0-113 s) mostly because
+  runs end sooner. Mechanism (final3 doors FA_01, complete at 152 s, 50 %): the person's corridor
+  path becomes one big live passage (seen free + hit), blocked whenever the person was hit in
+  the last 2 s -> nearly every target 'wait_too_long' -> stopping rule final wait -> given_up ->
+  complete. Real-door share of passages: doors 8 %, warehouse 3 %, maze 0 %. Asked the user
+  whether to keep FA/FANW in final eval 3 (baselines are valid either way).
+- 3 Dec: final eval 3 interim (seeds 3001-3005, no tests): FA v5's early finishes cost coverage in
+  doors (FA 71.2 vs WS 81.2, door rooms 3/15 vs 12/15) and maze (71.7 vs WS 84.6 / NF 88.6); same
+  as baselines in office / hall / warehouse. Stray gzserver (old final eval, seed 2004) killed.
+- DEFERRED EXPLORER (3 Dec, user's spec DEFERRED_EXPLORER_SPEC.md in the package root; supersedes
+  FA v5 as the proposed method). autonomous_exploration/deferred.py (pure numpy + scipy: Dijkstra
+  on Nav2's global costmap, regions ACTIVE / DEFERRED / BACKOFF / UNOBSERVABLE / WALL, sweep) and
+  deferred_node.py (DeferredExplorer(RoverExplorer): ROS glue). explore_node param explorer_mode
+  (weighted / failure_aware / deferred; main() reads it with a probe node). run_trials conditions
+  DF, DFNS (df_sweep false), DFNG (df_gate false); string params allowed. trial_logger copies
+  <run>/df_state.json (event counts, region states) into status.json as df_*. DF decisions.csv
+  columns: t,event,region,state,x,y,L,score,detail. Fixed implementation choices the spec leaves
+  open (deferred.DFParams, marked impl): reach judged 2 s after the reach (SLAM update 1 s);
+  "ahead along the plan" = within 0.35 m of the /plan ahead of the robot (else robot->goal line);
+  sweep check points with line of sight searched within 3 m. A Nav2 abort with no path is logged
+  as a 'failure' row (handling=deferred) and counted as a failed goal (not a backoff). 34 tests in
+  test/test_deferred.py (spec section 10), 23 mutants caught, 161 tests total; cycle 67-84 ms on
+  the largest real map (maze 395 x 450). Dev in git worktree ~/ae_df (branch df-dev, commit
+  87dbae7), fast-forwarded into src after final eval 3 stopped.
+  FINAL EVAL 3 STOPPED 3 Dec 08:13 (driver killed, in-flight runs finished 08:28): 263 of 750 runs
+  (seeds 3001-3010 complete for all, part of 3011); archived ~/final3_archive_20261203.tar.gz
+  (folders left in place); not used for tuning DF.
+  Smoke (runs/doors_dynamic_dfsmoke, 300 s, DF/DFNS/DFNG): all valid, costmap used (no fallback).
+  DF DEV CHECK running: DF, DFNS, WS x doors/maze/warehouse x seeds 1001-1010 = 90 runs, 4 slots,
+  runs/<w>_dynamic_devdf, ~/devbatch.py devdf ~/devdf_jobs.txt, log ~/devdf.log (start 08:36).
+  Report: python3 ~/final_analysis/devdf.py > ~/final_analysis/dev_df.md (freeze criteria table).
+  Report to the user BEFORE tagging df-v1; seeds 4001-4030 only on the user's go.
+  DEV CHECK RESULT (3 Dec 13:50, 90/90 valid, ~/final_analysis/dev_df.md): all criteria met
+  EXCEPT loop runs: DF warehouse DF_01 (6518 goals), maze DF_07 (5804), DFNS warehouse DFNS_10
+  (7596); WS had 6 (known baseline issue). Cause: goal inside Nav2's tolerance -> instant
+  success -> re-dispatch every 0.1 s, each reach restarted the 2 s settle time, so the reach was
+  never judged and UNOBSERVABLE never triggered. Medians DF vs WS: final doors 84.3/75.6, maze
+  81.7/83.4, warehouse 98.1/98.3; door rooms 23/30 vs 17/29; time lost 55/105/21 s vs
+  457/581/268 s; cov@300 71.6/79.8/93.8 vs 59.2/76.9/87.7.
+  REVISION ROUND (spec section 11, one only): commit 637d002 (df-dev, ff into src, rebuilt): a
+  region with a pending reach is not selected until judged (wait if it is the only ACTIVE one);
+  a later reach keeps the first settle time. 2 tests, 163 total. Rerun DF + DFNS only (WS code
+  unchanged, WS runs reused): runs/<w>_dynamic_devdf2, ~/devdf2_jobs.txt, log ~/devdf2.log
+  (start 13:59). Report: python3 ~/final_analysis/devdf.py devdf2 > ~/final_analysis/dev_df2.md.
+  Then freeze regardless (tag df-v1) -- but report to the user first.
+  REVISION RESULT (3 Dec 16:45, 60/60 valid, ~/final_analysis/dev_df2.md): 0 DF/DFNS loop runs
+  (max nav goals 112), no crash. DF vs WS: final 82.6/82.5/97.7 vs 75.6/83.4/98.3; door rooms
+  22/28 vs 17/29; time lost 41/73/24 s vs 457/581/268 s; cov@300 71.2/83.0/94.8 vs
+  59.2/76.9/87.7. All DF criteria met; the only loop runs left are WS's own (6). Awaiting the
+  user's OK to tag df-v1.
+- DF FROZEN (user, 3 Dec): annotated tag df-v1 on commit 637d002 (code); this CLAUDE.md entry is a
+  docs-only commit after it. NO code/config/world change or rebuild after this, except a bug
+  fix for a crash/hang in the office/hall smoke (-> tag df-v1.1, told to the user first).
+  DF PARAMETERS (deferred.DFParams; node params df_<name>, spec section 9 defaults):
+    score S = size_weight ln(n+1) - distance_weight L: size_weight 1.0, distance_weight 2.0
+    region_radius 1.5 m (region identity), goal_search 0.6 m, goal_max_cost 50,
+    wall_fraction 0.5 (wall-hugging frontier -> WALL), backoff_base 20 s x 2^(k-1), cap 160 s,
+    unobservable_reaches 2 (with >= 50 % of cells still frontier), defer_confirm 3 s (en route),
+    stall 0.3 m / 20 s, goal timeout 30 + 6 L s, sweep on (DFNS off), sweep_checks 2,
+    sweep_gap 60 s, sweep_dwell 5 s, gate on (DFNG off). Spec constants: close_cycles 3,
+    start_search 0.4 m, reach_radius 0.5 m, blocked-obstacle rule = local lethal cells within
+    1.0 m on the plan and < 0.3 m moved in 10 s -> DEFERRED >= 10 s. Planning map = Nav2 global
+    costmap (traversable 0..98); fallback inflate_inscribed 0.175 m after df_costmap_timeout 5 s
+    without a costmap (never triggered in the dev checks).
+  KNOWN LIMITATIONS (choices the spec left open; fixed in df-v1, report in the paper):
+    1. A reach is judged 2 s after arrival (reach_settle; SLAM updates at 1 Hz). Since the
+       revision round, a just-reached region is not re-selected until judged.
+    2. "Ahead along the plan" = an obstacle within 0.35 m of Nav2's current /plan ahead of the
+       robot (robot->goal line when no plan) (plan_corridor).
+    3. Sweep check points: a cell with line of sight to the region is searched within 3 m
+       (los_search); otherwise the nearest reachable cell.
+    4. A Nav2 abort with no path now (L = inf) is logged as a 'failure' row (handling=deferred)
+       and COUNTED as a failed goal, but the region is deferred, not backed off.
+    5. WALL is permanent: a wall-hugging frontier is never revisited, not even by the sweep.
+    6. Goal-point search is Euclidean (within 0.6 m of the frontier, cost <= 50): the point can
+       lie on the other side of a thin wall from its frontier.
 - Dumps now also hold Nav2's LOCAL costmap (odom frame), robot pose in it, and the last
   scan (all modes); analyze_refusals prints local: robot_cost / near (nearest lethal) /
   phantom (share of lethal cells within 0.6 m without a lidar return within 0.1 m).
