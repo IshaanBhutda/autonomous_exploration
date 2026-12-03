@@ -88,6 +88,9 @@ class RoverExplorer(Node):
         # Goals are cancelled after base + per_m * straight-line distance seconds.
         self.declare_parameter('goal_timeout_base', 30.0)
         self.declare_parameter('goal_timeout_per_m', 6.0)
+        # weighted (WS/NF/LF baselines), failure_aware (FA v5) or deferred (deferred_node.py,
+        # DEFERRED_EXPLORER_SPEC.md). failure_aware: true still selects FA (older param files).
+        self.declare_parameter('explorer_mode', 'weighted')
         # failure-aware selection (Phase 2)
         self.declare_parameter('failure_aware', False)
         self.declare_parameter('classify_failures', True)    # log causes even when off
@@ -192,7 +195,14 @@ class RoverExplorer(Node):
         self.max_region_failures = gp('max_region_failures')
         self.goal_timeout_base = gp('goal_timeout_base')
         self.goal_timeout_per_m = gp('goal_timeout_per_m')
-        self.failure_aware = bool(gp('failure_aware'))
+        self.explorer_mode = str(gp('explorer_mode'))
+        if self.explorer_mode not in ('weighted', 'failure_aware', 'deferred'):
+            raise ValueError(f'explorer_mode {self.explorer_mode!r}: weighted, failure_aware '
+                             'or deferred')
+        self.failure_aware = (bool(gp('failure_aware'))
+                              or self.explorer_mode == 'failure_aware')
+        if self.explorer_mode == 'deferred' and self.failure_aware:
+            raise ValueError('explorer_mode deferred with failure_aware: true')
         self.v_bar = gp('fa_v_bar')
         self.stage_distance = gp('fa_stage_distance')
         self.max_wait = gp('fa_max_wait')
@@ -1714,9 +1724,26 @@ class RoverExplorer(Node):
         self.marker_pub.publish(ma)
 
 
+def explorer_mode_of(args=None):
+    """The explorer_mode parameter given to this process (params file / -p), read with a short-
+    lived probe node before the explorer itself is built."""
+    probe = rclpy.create_node('explorer', allow_undeclared_parameters=True,
+                              automatically_declare_parameters_from_overrides=True)
+    try:
+        p = probe.get_parameter('explorer_mode') if probe.has_parameter('explorer_mode') \
+            else None
+        return str(p.value) if p is not None else 'weighted'
+    finally:
+        probe.destroy_node()
+
+
 def main(args=None):
     rclpy.init(args=args)
-    node = RoverExplorer()
+    if explorer_mode_of() == 'deferred':
+        from autonomous_exploration.deferred_node import DeferredExplorer
+        node = DeferredExplorer()
+    else:
+        node = RoverExplorer()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:

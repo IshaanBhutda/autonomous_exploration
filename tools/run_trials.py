@@ -23,6 +23,9 @@ Conditions (methods):
     FA    failure-aware selection (Phase 2): WS weights + failure classification,
           passage/obstacle prediction and waiting (failure_aware: true)
     FANW  FA without waiting (fa_wait: false; v4 ablation)
+    DF    deferred explorer (explorer_mode: deferred; DEFERRED_EXPLORER_SPEC.md)
+    DFNS  DF without the end-of-mission sweep (df_sweep: false)
+    DFNG  DF without reachability gating (df_gate: false)
 
 Worlds: office, maze, hall, doors, warehouse (see tools/generate_worlds.py).
   --start K    start pose K from scenarios/<world>.yaml (0, 1 or 2)
@@ -63,6 +66,10 @@ CONDITIONS = {
     # v4 ablation: FA without waiting (blocked targets only excluded for 30 s, never staged)
     'FANW': {'size_weight': 1.0, 'distance_weight': 2.0, 'failure_aware': True,
              'fa_wait': False},
+    # deferred explorer (DEFERRED_EXPLORER_SPEC.md): all rules / no sweep / no gating
+    'DF':   {'explorer_mode': 'deferred'},
+    'DFNS': {'explorer_mode': 'deferred', 'df_sweep': False},
+    'DFNG': {'explorer_mode': 'deferred', 'df_gate': False},
 }
 
 WORLDS = ['office', 'maze', 'hall', 'doors', 'warehouse']
@@ -172,7 +179,7 @@ def write_condition_params(base, condition, out_dir: Path) -> Path:
     params = data[node_key]['ros__parameters']
     for k, v in CONDITIONS[condition].items():
         # keep floats as floats (rclpy rejects an int for a float parameter); bools stay bools
-        params[k] = v if isinstance(v, bool) else float(v)
+        params[k] = v if isinstance(v, (bool, str)) else float(v)
     path = out_dir / f'params_{condition}.yaml'
     with open(path, 'w') as f:
         yaml.safe_dump(data, f, sort_keys=False)

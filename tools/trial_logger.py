@@ -253,6 +253,16 @@ class TrialLogger(Node):
             'final_occupied_cells': self.occupied,
             'timeout_s': self.timeout_s,
         }
+        df_state = self.out / 'df_state.json'
+        if df_state.exists():
+            # deferred explorer: event counts and final region states (DEFERRED_EXPLORER_SPEC 8)
+            try:
+                st = json.loads(df_state.read_text())
+                status['df_events'] = st.get('events', {})
+                status['df_region_states'] = st.get('region_states', {})
+                status['df_planning_map_fallback'] = st.get('fallback', False)
+            except (OSError, ValueError) as e:
+                self.get_logger().warn(f'df_state.json not read: {e}')
         self.csv.close()
         self.traj.close()
         self.save_map()
