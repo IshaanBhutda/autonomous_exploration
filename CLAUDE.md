@@ -654,6 +654,15 @@ either waste time on dead ends or abandon reachable areas. Contributions:
     5. WALL is permanent: a wall-hugging frontier is never revisited, not even by the sweep.
     6. Goal-point search is Euclidean (within 0.6 m of the frontier, cost <= 50): the point can
        lie on the other side of a thin wall from its frontier.
+  Smoke (frozen df-v1, DF 300 s, seed 1001, runs/{office,hall}_dynamic_dfsmoke): office complete
+  110 s, hall timeout; no crash (tracebacks only after ctrl-c) -> no df-v1.1.
+  FINAL EVALUATION 4 (user's go, 3 Dec): DF, DFNS, DFNG, WS, NF, EL x 5 worlds x seeds 4001-4030,
+  dynamic, 4 slots, seed-major = 900 runs -> runs/<world>_dynamic_final4. Driver ~/final4_eval.py
+  (resumable), log ~/final4_eval.log, per job ~/final4_logs/. Started 3 Dec 18:16, ETA ~5-6 Dec.
+  Watcher ~/final4_watch.py: alarms (crash, hang/other result, DF/DFNS/DFNG > 200 goals; EL exempt)
+  -> tell the user at once; seen alarms in ~/final4_alarms_seen.txt.
+  Analysis (user): spec section 12, every metric WITH and WITHOUT loop runs, plus a separate
+  preliminary-study table from final eval 3 seeds 3001-3010 (FA v5 vs WS/NF/EL, all 5 worlds).
 - Dumps now also hold Nav2's LOCAL costmap (odom frame), robot pose in it, and the last
   scan (all modes); analyze_refusals prints local: robot_cost / near (nearest lethal) /
   phantom (share of lethal cells within 0.6 m without a lidar return within 0.1 m).
