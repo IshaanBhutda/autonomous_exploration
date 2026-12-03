@@ -510,6 +510,10 @@ class Deferred:
 
     def _select(self, t, robot):
         act = self._active()
+        settling = [r for r in act if self.regions[r].pending_reach is not None]
+        act = [r for r in act if r not in settling]
+        if settling and not act:
+            return []      # dev-check fix: wait reach_settle for the reach to be judged
         if act:
             self.in_sweep = False
             best = max(act, key=lambda rid: (self.regions[rid].score, -rid))
@@ -675,8 +679,8 @@ class Deferred:
 
     def _reach(self, t, rg, g):
         g['reached'] = True
-        if g['kind'] == 'explore':
-            rg.pending_reach = (t, g['cells'])
+        if g['kind'] == 'explore' and rg.pending_reach is None:
+            rg.pending_reach = (t, g['cells'])   # a later reach never restarts the settle time
 
     def _controller_failure(self, t, rg, why, cancel):
         g = self.goal

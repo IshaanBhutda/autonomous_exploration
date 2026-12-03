@@ -565,3 +565,35 @@ def test_12_node_fallback_map():
     from autonomous_exploration.deferred_node import inflate_inscribed
     g = Grid(np.array([[-1, 0, 0, 0, 0, 0, 0, 100, 0]]), 0, 0, RES)
     assert inflate_inscribed(g).data.tolist() == [[-1, 0, 0, 0, 99, 99, 99, 100, 99]]
+
+
+# ------------------------------------------------------------------ dev-check revision (3 Dec)
+def test_r1_instant_reach_no_loop():
+    """Goal inside Nav2's tolerance: every goal succeeds at once and the frontier stays. Seen in
+    the dev check (warehouse DF_01, maze DF_07, warehouse DFNS_10: 5800-7600 goals to one region,
+    each re-dispatch restarted the 2 s settle time so the reach was never judged). The region
+    must wait to be judged, become UNOBSERVABLE after 2 reaches, and get few goals."""
+    df, rec = make()
+    sends = 0
+    t = 0.0
+    while t < 30.0:
+        acts = df.cycle(t, ROBOT, slam_map(), [NEAR], plan_map())
+        sends += sum(a[0] == 'send' for a in acts)
+        if df.goal is not None:
+            df.goal_done(t + 0.1, 'succeeded', ROBOT)
+        t += 0.1
+    rg = region_of(df, 1.5)
+    assert rg.state == UNOBSERVABLE
+    assert len(rec.events('unobservable')) == 1
+    assert sends <= 4
+
+
+def test_r1_settling_region_not_selected_but_others_are():
+    """While one region's reach is being judged, another ACTIVE region is served."""
+    df, _ = make()
+    other = column(10)                                # x = 0.5 m
+    acts = df.cycle(0.0, ROBOT, slam_map(), [NEAR, other], plan_map())
+    first = acts[0][5]
+    df.goal_done(0.5, 'succeeded', ROBOT)
+    acts = df.cycle(0.6, ROBOT, slam_map(), [NEAR, other], plan_map())
+    assert acts and acts[0][0] == 'send' and acts[0][5] != first
