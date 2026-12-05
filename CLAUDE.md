@@ -663,6 +663,19 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   -> tell the user at once; seen alarms in ~/final4_alarms_seen.txt.
   Analysis (user): spec section 12, every metric WITH and WITHOUT loop runs, plus a separate
   preliminary-study table from final eval 3 seeds 3001-3010 (FA v5 vs WS/NF/EL, all 5 worlds).
+  FINAL EVAL 4 DONE 5 Dec 17:05: 900/900 valid (752 complete, 148 timeout), no crash / hang, 0
+  DF/DFNS/DFNG loop runs; 25 WS/NF loop runs (warehouse 14, maze 9, doors 2). Analysis:
+  ~/final_analysis/final4_runs.py (-> final4_runs.csv, prelim3_runs.csv) and final4_report.py
+  (-> final4.md: descriptive + DF vs each condition, Wilcoxon paired by seed + MWU, Holm over the 5
+  comparisons per metric and world; all valid runs AND without loop runs; preliminary FA v5 study).
+  Headlines (DF vs WS, median paired diff, Wilcoxon p_Holm): final coverage doors +7.1 (0.024),
+  warehouse +0.9 (n.s.), maze -6.3 (0.015), office/hall equal; time lost share pooled -27 points
+  (4e-19), every world with failures p < 1e-4; door rooms doors DF 78/89 vs WS 67/89 (per-run n.s.).
+  Ablations: DFNG (no gating) = same coverage, time lost +17 points pooled (3e-15) -> gating saves
+  time; DFNS (no sweep) = doors -13.3 coverage, door rooms 38/85 vs 78/89 -> sweep enters rooms, but
+  maze DFNS +7.8 over DF (DF drives 175 vs 86 m, map accuracy 97.4 vs 99.5; cov@600 90 vs 96).
+  Excluding loop runs changes no conclusion. Prelim FA v5 (3001-3010): coverage below baselines in
+  doors (-10..-11) / maze (-7..-14, n.s. at n=10), time lost -25..-32 points pooled.
 - Dumps now also hold Nav2's LOCAL costmap (odom frame), robot pose in it, and the last
   scan (all modes); analyze_refusals prints local: robot_cost / near (nearest lethal) /
   phantom (share of lethal cells within 0.6 m without a lidar return within 0.1 m).
