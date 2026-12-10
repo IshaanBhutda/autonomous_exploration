@@ -676,6 +676,20 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   maze DFNS +7.8 over DF (DF drives 175 vs 86 m, map accuracy 97.4 vs 99.5; cov@600 90 vs 96).
   Excluding loop runs changes no conclusion. Prelim FA v5 (3001-3010): coverage below baselines in
   doors (-10..-11) / maze (-7..-14, n.s. at n=10), time lost -25..-32 points pooled.
+  MAZE TRACE (10 Dec, logs only, no code change; ~/final_analysis/maze_trace.py -> maze_trace/report.md,
+  maze_flips.png, xcheck*.py). DF maze: 175 m vs DFNS 86 / WS 108; 11 timeouts (234 m, final 78.9).
+  Time: explore 37 %, DF-cancelled goals 36 % (blocked_obstacle 7600 s + deferred_en_route 3584 s),
+  sweep 13 %, failed 10 %. First sweep at 360 s with 90 % (series) coverage; after it +0.3 points
+  median for 55 m; 19/208 sweep checks gave >= 1 m^2; 88/208 ended blocked_obstacle. Accuracy vs
+  distance rho -0.60 (DF), -0.75 all conditions (SLAM property). blocked_obstacle in maze = mostly
+  FALSE: no person within 1.5 m in 87 %; replaying _obstacle_ahead on failure dumps fires 179/289
+  (persons 12) because local and global costmaps are misregistered (overlap 0.66 maze vs 0.92 doors),
+  so walls in the local costmap land on 0..98 cells of the planning map. Reachability flicker (defer/
+  readmit within ~2 s) equally large in doors -> not the cause; slot/branch not the cause.
+  Likely cause = DF's obstacle test assumes registered local/global maps (implementation flaw, triggered
+  by maze SLAM drift) + sweep adds nothing in maze but more driving -> more drift (feedback loop).
+  Suggested minimal change (NOT implemented, df-v1 frozen): count a local lethal cell as an obstacle
+  only if no planning-map cell >= 99 lies within ~0.3 m of it (misregistration tolerance).
 - Dumps now also hold Nav2's LOCAL costmap (odom frame), robot pose in it, and the last
   scan (all modes); analyze_refusals prints local: robot_cost / near (nearest lethal) /
   phantom (share of lethal cells within 0.6 m without a lidar return within 0.1 m).
