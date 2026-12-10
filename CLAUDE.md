@@ -723,4 +723,11 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   by a current lidar return; in maze they lie a median 0.65 m from planning >= 99 (doors 0.25 m),
   i.e. the maze misregistration is larger than 0.3 m, so rule 1 barely helps there. Backstop on v1
   logs: maze DF 225 of 595 blocked cancels would become failures (22/30 runs), doors 14 of 92.
-  WAITING for the user's OK before any Gazebo run (dev check 1001-1010, maze/doors/warehouse).
+  User OK (10 Dec): src/ switched to branch df-v2 (worktree ~/ae_df detached), rebuilt, 171 tests.
+  Orphan gzserver from final eval 4 (hall WS seed 4019) killed. DEV CHECK df-v2: DF + DFNS x doors/
+  maze/warehouse x seeds 1001-1010 -> runs/<w>_dynamic_devdfv2, ~/devbatch.py devdfv2
+  ~/devdfv2_jobs.txt, log ~/devdfv2.log (start 10 Dec 19:57, ~3 h). WS reused from
+  runs/<w>_dynamic_devdf (only deferred*.py changed since 87dbae7). Report:
+  python3 ~/final_analysis/devdf.py devdfv2 > ~/final_analysis/dev_dfv2.md (adds: doors final and
+  door rooms >= df-v1 dev (devdf2), blocked / blocked_repeat counts). Report to the user before
+  any tag.
