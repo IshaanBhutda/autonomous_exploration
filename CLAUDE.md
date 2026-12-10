@@ -743,4 +743,22 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   each ending in a 20 s stall. Not the v2 rules (0-1 blocked events there). Same trap exists in
   df-v1: final4 DF warehouse 101 dispatches to that strip, 83 stalls; 6/30 final4 DF runs had
   cov@300 < 40 (WS 12/30); df-v1 dev 0/10, df-v2 dev 3/10 -> likely sampling noise at n = 10.
-  NOT tagged; waiting for the user's decision (spec allowed one revision round, used by df-v1).
+- DF-V2 FROZEN (user, 11 Dec): annotated tag df-v2 on commit e32d56a (code; later commits are docs
+  only). src/ is on branch df-v2 and built from it. NO code/config/world change or rebuild after this.
+  DF-V2 PARAMETERS = the df-v1 parameters (see DF FROZEN above, all unchanged, sweep unchanged) plus
+    obstacle_wall_clearance 0.3 m (df_obstacle_wall_clearance): a local lethal cell counts for
+      blocked_obstacle only if no planning-map cell >= 99 lies within 0.3 m of it; else the slowdown
+      falls through to the 20 s stall rule;
+    obstacle_repeat_window 120 s (df_obstacle_repeat_window): a 2nd blocked_obstacle cancel of the same
+      region (explore or sweep goal) within 120 s = controller failure (failure row why=blocked_repeat,
+      failed goal, time lost; BACKOFF for explore goals, nav_failed outcome for a sweep check); the pair
+      is then used up (the next block starts a new pair).
+  The df-v1 known limitations 1-6 still apply.
+  DEV-CHECK DEVIATION (accepted by the user, report in the paper): df-v2 failed two spec criteria in
+  warehouse: final coverage 96.1 vs WS 98.3 (margin -2, missed by 0.2) and cov@300 81.9 vs 87.7. Trace:
+  three seeds (1001/1003/1004) reached only 19-37 % at 300 s; the robot sat near (1, 6.6) while DF
+  alternated 2-3 regions on the west-wall strip (x 0.4-1.9, y 8-9), each ending in a 20 s stall; the
+  blocked_obstacle rules fired 0-1 times there. The west-strip stall trap is present in df-v1 too:
+  final eval 4 DF warehouse sent 101 goals to the strip (83 stalls), and 6/30 df-v1 runs had cov@300
+  < 40 % against WS 12/30 (df-v1 dev 0/10, df-v2 dev 3/10): sampling noise at n = 10 most likely.
+  Loop-run criterion failed only on WS's own runs (6), as at df-v1.
