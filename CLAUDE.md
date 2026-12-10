@@ -731,3 +731,16 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   python3 ~/final_analysis/devdf.py devdfv2 > ~/final_analysis/dev_dfv2.md (adds: doors final and
   door rooms >= df-v1 dev (devdf2), blocked / blocked_repeat counts). Report to the user before
   any tag.
+  DEV CHECK df-v2 RESULT (10 Dec 22:29, 60/60 valid, no crash/hang, 0 DF/DFNS loop runs;
+  ~/final_analysis/dev_dfv2.md). DF-v2 vs WS medians: final doors 91.7/75.6, maze 85.0/83.4,
+  warehouse 96.1/98.3 (FAIL by 0.2 of the -2 margin); cov@300 69.7/59.2, 79.7/76.9, 81.9/87.7
+  (warehouse FAIL); time lost 69/136/98 s vs 457/581/268 s; door rooms 27/30 vs 17/29. Extra
+  criteria pass: doors final 91.7 vs df-v1 dev 82.6, door rooms 27/30 vs 22/28. Loop criterion fails
+  only on WS's own runs (6, as at df-v1). Rules fired: maze DF blocked 53 + sweep-blocked 17,
+  blocked_repeat 38, stall 21; doors 5/7/4/18; warehouse 8/2/3/43.
+  Warehouse trace: seeds 1003/1004/1001 cov@300 19-37 % (df-v1 dev 93-100): robot sits at
+  (0.6-1.6, 6.5-6.7) for minutes, DF alternates 2-3 regions at x 0.4-1.9, y 8-9 (west strip),
+  each ending in a 20 s stall. Not the v2 rules (0-1 blocked events there). Same trap exists in
+  df-v1: final4 DF warehouse 101 dispatches to that strip, 83 stalls; 6/30 final4 DF runs had
+  cov@300 < 40 (WS 12/30); df-v1 dev 0/10, df-v2 dev 3/10 -> likely sampling noise at n = 10.
+  NOT tagged; waiting for the user's decision (spec allowed one revision round, used by df-v1).
