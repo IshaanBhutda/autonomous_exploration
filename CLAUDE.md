@@ -711,3 +711,16 @@ either waste time on dead ends or abandon reachable areas. Contributions:
 3. Phase 3: 2D grid simulator (or Explore-Bench's), adaptive-weight policy (PPO), train on
    generated maps only, test in Gazebo.
 4. Rewrite the paper around the new problem statement.
+- DF-V2 (10 Dec, user-approved; branch df-v2 from main, df-v1 tag unchanged). Two rules only, sweep
+  unchanged: (1) df_obstacle_wall_clearance 0.3 m: a local lethal cell counts for blocked_obstacle
+  only if no planning-map cell >= 99 lies within 0.3 m (else the 20 s stall rule applies);
+  (2) df_obstacle_repeat_window 120 s: a 2nd blocked_obstacle cancel of the same region (explore or
+  sweep goal) within 120 s = controller failure ('failure' row why=blocked_repeat: failed goal, time
+  lost, BACKOFF for explore goals, nav_failed for sweep checks); the pair is then used up. Both <= 0
+  = df-v1. test/test_df_v2.py (8 tests, 6/7 mutants caught, survivor equivalent), 171 total.
+  Replay on final4 failure dumps (~/final_analysis/maze_trace/replay_v2*.py, real _wall_near):
+  maze DF fires 179 -> 150 (person 12 -> 10), doors 65 -> 25 (8 -> 6). Every firing cell is backed
+  by a current lidar return; in maze they lie a median 0.65 m from planning >= 99 (doors 0.25 m),
+  i.e. the maze misregistration is larger than 0.3 m, so rule 1 barely helps there. Backstop on v1
+  logs: maze DF 225 of 595 blocked cancels would become failures (22/30 runs), doors 14 of 92.
+  WAITING for the user's OK before any Gazebo run (dev check 1001-1010, maze/doors/warehouse).

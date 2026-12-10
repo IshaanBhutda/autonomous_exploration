@@ -204,6 +204,12 @@ class DFParams:
         self.obstacle_radius = 1.0       # local lethal cells within 1.0 m of the robot
         self.obstacle_window = 10.0      # ... and the robot moved < stall_move in 10 s
         self.obstacle_defer = 10.0       # DEFERRED for at least 10 s
+        # df-v2: misregistration tolerance and repeat backstop for blocked_obstacle
+        self.obstacle_wall_clearance = 0.3   # m: a local lethal cell with a planning-map cell
+        #                                      >= 99 this close is a (shifted) wall, not an
+        #                                      obstacle (<= 0: df-v1 behaviour)
+        self.obstacle_repeat_window = 120.0  # s: 2nd blocked_obstacle cancel of a region within
+        #                                      this = controller failure (<= 0: df-v1 behaviour)
         self.goal_timeout_base = 30.0
         self.goal_timeout_per_m = 6.0
         # impl: fixed choices the spec leaves open
@@ -239,6 +245,7 @@ class Region:
         self.last_check = -INF
         self.backoff_readmitted = False  # BACKOFF re-admitted once at a sweep check
         self.wall_logged = False
+        self.last_blocked = -INF         # df-v2: time of the last blocked_obstacle cancel
 
 
 # ------------------------------------------------------------------------------ explorer
@@ -614,6 +621,13 @@ class Deferred:
             g['inf_since'] = None
         if self._moved_less(g, t, p.obstacle_window) and \
                 self._obstacle_ahead(robot, g, obstacles, path):
+            if p.obstacle_repeat_window > 0 and \
+                    t - rg.last_blocked <= p.obstacle_repeat_window + 1e-9:
+                # df-v2 backstop: blocked again soon after = controller failure (BACKOFF,
+                # failed goal); the pair is used up
+                rg.last_blocked = -INF
+                return self._controller_failure(t, rg, 'blocked_repeat', cancel=True)
+            rg.last_blocked = t
             self.goal = None
             if g['kind'] == 'sweep':
                 self._finish_check(t, rg.id, 'blocked_obstacle')
@@ -640,7 +654,9 @@ class Deferred:
 
     def _obstacle_ahead(self, robot, g, obstacles, path):
         """Lethal local-costmap cells within obstacle_radius of the robot, near the plan ahead
-        (within plan_corridor of it), that are free (0..98) in the planning map."""
+        (within plan_corridor of it), that are free (0..98) in the planning map and (df-v2) have
+        no planning-map cell >= 99 within obstacle_wall_clearance (a wall seen through a
+        misregistered local costmap is not an obstacle)."""
         if obstacles is None or len(obstacles) == 0:
             return False
         ob = np.asarray(obstacles, float).reshape(-1, 2)
@@ -668,9 +684,25 @@ class Deferred:
             if np.min(np.hypot(pts[:, 0] - x, pts[:, 1] - y)) > self.p.plan_corridor:
                 continue
             v = self.plan.value(x, y)
-            if 0 <= v <= 98:
+            if 0 <= v <= 98 and not self._wall_near(x, y):
                 return True
         return False
+
+    def _wall_near(self, x, y):
+        """A planning-map cell >= 99 (lethal / inscribed) within obstacle_wall_clearance."""
+        rad = self.p.obstacle_wall_clearance
+        if rad <= 0:
+            return False
+        pl = self.plan
+        r, c = pl.cell(x, y)
+        k = int(math.ceil(rad / pl.res))
+        r0, r1, c0, c1 = max(r - k, 0), min(r + k + 1, pl.h), max(c - k, 0), min(c + k + 1, pl.w)
+        if r0 >= r1 or c0 >= c1:
+            return False
+        rr, cc = np.mgrid[r0:r1, c0:c1]
+        cx, cy = pl.ox + (cc + 0.5) * pl.res, pl.oy + (rr + 0.5) * pl.res
+        near = np.hypot(cx - x, cy - y) <= rad + 1e-9
+        return bool(np.any(pl.data[r0:r1, c0:c1][near] >= 99))
 
     def _defer(self, rg, t, until):
         rg.defer_until = max(rg.defer_until, until)

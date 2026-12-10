@@ -80,6 +80,8 @@ class DeferredExplorer(RoverExplorer):
         d('df_sweep_dwell', 5.0)
         d('df_sweep_gap', 60.0)
         d('df_gate', True)
+        d('df_obstacle_wall_clearance', 0.3)  # df-v2 (<= 0: df-v1)
+        d('df_obstacle_repeat_window', 120.0)  # df-v2 (<= 0: df-v1)
         d('df_costmap_timeout', 5.0)          # s without the global costmap -> fallback
         gp = lambda n: self.get_parameter(n).value
         params = DFParams(
@@ -94,6 +96,8 @@ class DeferredExplorer(RoverExplorer):
             sweep=bool(gp('df_sweep')), sweep_checks=int(gp('df_sweep_checks')),
             sweep_dwell=float(gp('df_sweep_dwell')), sweep_gap=float(gp('df_sweep_gap')),
             gate=bool(gp('df_gate')),
+            obstacle_wall_clearance=float(gp('df_obstacle_wall_clearance')),
+            obstacle_repeat_window=float(gp('df_obstacle_repeat_window')),
             goal_timeout_base=float(self.goal_timeout_base),
             goal_timeout_per_m=float(self.goal_timeout_per_m))
         self.costmap_timeout = float(gp('df_costmap_timeout'))
