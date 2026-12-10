@@ -762,3 +762,13 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   final eval 4 DF warehouse sent 101 goals to the strip (83 stalls), and 6/30 df-v1 runs had cov@300
   < 40 % against WS 12/30 (df-v1 dev 0/10, df-v2 dev 3/10): sampling noise at n = 10 most likely.
   Loop-run criterion failed only on WS's own runs (6), as at df-v1.
+  FINAL EVALUATION 5 (user's go, 11 Dec): DF, DFNS, DFNG (df-v2) + WS, NF, EL x 5 worlds x seeds
+  5001-5030, dynamic, 4 slots, seed-major = 900 runs -> runs/<world>_dynamic_final5. Driver
+  ~/final5_eval.py (resumable), log ~/final5_eval.log, per job ~/final5_logs/. Started 11 Dec 00:45,
+  ETA ~13 Dec. Watcher ~/final5_watch.py (alarms: crash, hang/other result, DF-variant > 200 goals;
+  EL exempt) -> tell the user at once; otherwise a short update each morning. No office/hall smoke
+  this time (not requested; df-v2 changes only the blocked_obstacle test).
+  Analysis (user): spec section 12, every table with and without loop runs; plus the false
+  blocked-obstacle rate and, in warehouse, the count of runs with cov@300 < 40 % for every method;
+  preliminary study = final eval 3 seeds 3001-3010 (FA v5 vs WS/NF/EL); appendix table = df-v1's final
+  eval 4 results, marked as the version before the fix.
