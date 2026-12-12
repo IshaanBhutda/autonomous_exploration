@@ -772,3 +772,17 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   blocked-obstacle rate and, in warehouse, the count of runs with cov@300 < 40 % for every method;
   preliminary study = final eval 3 seeds 3001-3010 (FA v5 vs WS/NF/EL); appendix table = df-v1's final
   eval 4 results, marked as the version before the fix.
+  FINAL EVAL 5 DONE 12 Dec 22:18: 900/900 valid (755 complete, 145 timeout), no crash / hang, 0 DF-variant
+  loop runs; 24 WS/NF loop runs (WS 13, NF 11). Analysis: ~/final_analysis/final5_runs.py (-> final5_runs.csv,
+  final4_blocked.csv) + final5_report.py (-> final5.md: all tables with and without loop runs, false
+  blocked-obstacle rate, warehouse cov@300 < 40 % counts, prelim FA v5 table, appendix df-v1 eval 4).
+  False blocked = no person/forklift and no not-open door within 1.5 m of the robot (trajectory.csv, map frame).
+  Headlines (DF vs WS, median paired diff, Wilcoxon p_Holm): final doors +6.9 (5e-4), warehouse +1.7 (0.04;
+  without loop runs +1.2, n.s.), maze +0.3 (n.s.; df-v1 eval 4 was -6.3, p 0.015), office/hall equal, pooled
+  +0.3 (0.017; without loops n.s.); time lost share pooled -25 points (1e-18), every world with failures
+  p < 1e-3; door rooms DF 77/90 vs WS 60/90. Maze is NOT fixed: DF vs EL -10.6 (6e-5), vs DFNS -2.8 (n.s.;
+  df-v1 -7.8 sig.); DF still drives 170 m (df-v1 175, WS 95, DFNS 87); maze baselines also scored lower on these
+  seeds (WS 79 vs 88 in eval 4), so part of the closed WS gap is seed variation. Maze false blocked rate still
+  90 % (418/465; df-v1 87 %, 516/595): the 0.3 m clearance does not catch the maze misregistration (as the dump
+  replay predicted); the backstop turned 164 maze blocks into failures. Doors false rate 41 % (16/39) vs df-v1
+  49 % (45/92). Warehouse cov@300 < 40 %: DF 8/30, DFNS 4, DFNG 6, WS 11, NF 19, EL 0 (eval 4: DF 6, WS 12).
