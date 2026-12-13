@@ -820,3 +820,26 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   explored 611 (seen through the doorway); captures at 586 / 601 / 613 s.
   Pitfall hit twice: `pkill -f gz_capture.py` / a kill loop grepping that pattern killed my own shell
   (command line contains the pattern); kill by PID from `ps` filtered on the python3 argv instead.
+- HOME CLEANUP (13 Dec, user): every project item that was in ~ (logs, drivers, job lists, backups, freeze
+  tarballs, final_analysis/, paper_assets/, final*_logs/, fa_v*/, ...) MOVED (not deleted) to
+  ~/ae_project_archive/. Paths above written as ~/X are now ~/ae_project_archive/X (e.g. final_analysis,
+  paper_assets, final5_eval.py, ae_freeze_*.tar.gz). The ae_df worktree was moved with git worktree move
+  (~/ae_project_archive/ae_df). ~ keeps only screenshots/ and screenshots.zip from this project. Scripts
+  that use Path.home()/'final_analysis' or ~/paper_assets need the archive path (or a symlink).
+- PAPER SUBMITTED (13 Dec 2026, JINT). Code = tag df-v2 (e32d56a, branch df-v2); df-v1 = tag df-v1 (637d002).
+  Where everything is:
+    code + tags      ~/rover_ws/src/autonomous_exploration (this repo); GitHub push: see the line below
+    run folders      tools/runs/<world>_dynamic_final{3,4,5} (git-ignored; final3 = FA v5 prelim, final4 = df-v1
+                     appendix, final5 = df-v2 paper results)
+    analysis         ~/ae_project_archive/final_analysis (final5.md = paper numbers)
+    paper figures    ~/ae_project_archive/paper_assets (figures/, tables/, numbers.md, make_assets.py)
+    screenshots      ~/screenshots + ~/screenshots.zip (captions.txt)
+    everything else  ~/ae_project_archive (logs, drivers, freeze tarballs, old FA runs)
+    backup           ~/jint_backup_20261213.tar.gz = final3/4/5 run folders + final_analysis + paper_assets
+                     + screenshots + DEFERRED_EXPLORER_SPEC.md + CLAUDE.md (paths relative to ~)
+  Setup values checked against df-v2 (13 Dec): lidar 360 beams 0.12-8 m; Nav2 footprint 0.35 m square
+  (body 0.30 x 0.22); GLOBAL inflation 0.55 m / scaling 3 (LOCAL 0.35 m / 5); mean speeds people
+  0.35 (doors) / 0.4 (maze) / 0.45 (office, hall), forklifts 0.5 m/s (sd 0.1); stop radius 0.8 m;
+  turn-back patience U(2, 6) s; doors 60 s closed / 90 s open, transition 1.5 s; roller door 45 / 75 s,
+  transition 3.0 s; time limit per world (run_trials DEFAULT_TIMEOUT, used by all final evals): office 900,
+  maze 1500, doors 1500, warehouse 1800, hall 2100 s sim.
