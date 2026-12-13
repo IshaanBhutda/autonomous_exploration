@@ -786,3 +786,37 @@ either waste time on dead ends or abandon reachable areas. Contributions:
   90 % (418/465; df-v1 87 %, 516/595): the 0.3 m clearance does not catch the maze misregistration (as the dump
   replay predicted); the backstop turned 164 maze blocks into failures. Doors false rate 41 % (16/39) vs df-v1
   49 % (45/92). Warehouse cov@300 < 40 %: DF 8/30, DFNS 4, DFNG 6, WS 11, NF 19, EL 0 (eval 4: DF 6, WS 12).
+- PAPER ASSETS (13 Dec, analysis only, no package change; code still at tag df-v2). ~/paper_assets/:
+  make_assets.py -> figures/*.pdf (300 dpi) + CSV behind each (coverage over time median+IQR, time-lost
+  boxplots, worlds top-down, DF vs WS trajectory per world with deferred regions; seed rule: both valid
+  non-loop runs closest to their world medians), tables/*.csv + *.tex (section-12 metrics, ablation, door
+  rooms, false blocked rate, warehouse slow starts, region states at end; with AND without loop runs;
+  prelim FA v5 and df-v1 appendix tables), numbers.md (every number with seeds, n, test).
+- SCREENSHOTS (13 Dec, illustration only, fresh DF runs; NOT results). ~/paper_assets/screenshots.zip =
+  ~/paper_assets/screenshots/ (captions.txt gives seed, times, region, what each image shows; meta/ holds
+  camera poses and selections; tools/ the scripts). Scripts in ~/paper_assets/screenshot_tools/, runs and
+  bags in ~/paper_assets/screenshot_runs/ (not in the zip).
+  Gazebo scenes (seed 5007, doors/warehouse/maze): gz_capture.py spawns a gazebo_ros camera (1920x1080,
+  45 deg down) into the running headless gzserver of a run_trials --slot run (same ROS_DOMAIN_ID), polls
+  /get_entity_state and moves the camera with /set_entity_state when the condition holds; a pose is used
+  only if the rover and targets project inside the frame and a 3D ray test against walls/furniture/closed
+  doors shows them unoccluded. Picks: doors t 358.5 (door_s2 closed, person in corridor, rover; matches the
+  final5 seed-5007 dynamics log), warehouse t 454.8 (roller door part-open 1.56 m, forklift_1, rover in the
+  office doorway; second run, the first ended at 349 s with the rover stuck on the west strip), maze
+  overview t 431.7. Moving obstacles react to the robot, so warehouse/maze states differ from final5 logs.
+  Office + hall added 13 Dec (same seed, oh.sh; capture modes office_close / hall): office t 281.2 rover
+  beside person_1 in the central room (whole-office overviews leave the rover a few pixels: alternates),
+  hall t 60.0 rover facing person_3 among the pillars. All 5 worlds now have a Gazebo shot.
+  RViz2 sequence: rviz_seq.py replays a rosbag (/clock /map /global_costmap/costmap(+_updates)
+  /frontier_markers /plan /tf /tf_static published footprints) in RViz2 (white bg, TopDownOrtho, costmap
+  alpha 0.3, DF markers by state: red DEFERRED, orange ACTIVE, magenta BACKOFF, green chosen), pauses via
+  /rosbag2_player/pause and captures the window with xwd (X11 session; wincap.py). Seed 5007 only had a
+  no-door region (region 40, NE-room entrance; kept in alternates/rviz_seed5007). Door search seeds
+  5008-5015 (door_worker.sh, 4 slots): rule = region inside a door room, door closed at the deferral
+  (defer or deferred_en_route) and opened before the path_appeared readmit, robot outside the room both
+  times, then dispatch -> explored. 5013, 5014, 5015 qualified; 5008-5012 did not (5011 was a false hit
+  before the robot-outside rule; 5010 had SLAM drift). USED: seed 5013, region 87 (SE room, door_s2):
+  door closed 549.5, defer 557 (no_path), door open 589.9, readmit 590.0 (path_appeared), dispatch 600,
+  explored 611 (seen through the doorway); captures at 586 / 601 / 613 s.
+  Pitfall hit twice: `pkill -f gz_capture.py` / a kill loop grepping that pattern killed my own shell
+  (command line contains the pattern); kill by PID from `ps` filtered on the python3 argv instead.
